@@ -86,6 +86,7 @@ type MirrorConfig struct {
 // fields are tri-state (unset = default via the accessors).
 type TransportConfig struct {
 	BufferSize            int           `yaml:"buffer_size"`
+	ReplayMemoryBytes     int           `yaml:"replay_memory_bytes"` // Per-request replay bytes kept in memory before spooling to a temporary file (0 = always use disk)
 	MaxIdleConns          int           `yaml:"max_idle_conns"`
 	MaxIdleConnsPerHost   int           `yaml:"max_idle_conns_per_host"`
 	MaxConnsPerHost       int           `yaml:"max_conns_per_host"`
@@ -148,6 +149,9 @@ func (tc *TransportConfig) Validate() error {
 	if tc.BufferSize <= 0 {
 		return fmt.Errorf("transport.buffer_size must be positive, got %d", tc.BufferSize)
 	}
+	if tc.ReplayMemoryBytes < 0 {
+		return fmt.Errorf("transport.replay_memory_bytes must not be negative, got %d", tc.ReplayMemoryBytes)
+	}
 	if tc.MaxIdleConns < 0 || tc.MaxIdleConnsPerHost < 0 || tc.MaxConnsPerHost < 0 {
 		return fmt.Errorf("transport connection pool sizes must not be negative")
 	}
@@ -182,6 +186,7 @@ func (tc *TransportConfig) Validate() error {
 func (tc *TransportConfig) EngineConfig(stripAcceptEncoding bool) forwarder.Config {
 	return forwarder.Config{
 		BufferSize:            tc.BufferSize,
+		ReplayMemoryBytes:     tc.ReplayMemoryBytes,
 		MaxIdleConns:          tc.MaxIdleConns,
 		MaxIdleConnsPerHost:   tc.MaxIdleConnsPerHost,
 		MaxConnsPerHost:       tc.MaxConnsPerHost,
@@ -260,6 +265,7 @@ type Config struct {
 func defaultTransportConfig() TransportConfig {
 	return TransportConfig{
 		BufferSize:            32 * 1024,
+		ReplayMemoryBytes:     256 * 1024,
 		MaxIdleConns:          1000,
 		MaxIdleConnsPerHost:   100,
 		MaxConnsPerHost:       0,

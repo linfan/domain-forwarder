@@ -101,7 +101,7 @@ The config is grouped into these sections:
   `upstream_ca_file` trust bundle, dial/TLS/header timeouts,
   `request_timeout`, `stream_idle_timeout`, `response_body_timeout`,
   `streaming_flush`, `disable_compression`, `force_attempt_http2`,
-  `buffer_size`)
+  `buffer_size`, `replay_memory_bytes`)
 - `server`: HTTP server settings for the proxy listener
 - `log`: optional file logging with size-based rotation (stderr when unset)
 - `tls`: TLS for the proxy's own listener (Let's Encrypt `fullchain.pem` supported)

@@ -97,7 +97,7 @@ export https_proxy=http://localhost:8080
 - `transport`：转发引擎参数（连接池容量、上游信任库 `upstream_ca_file`、
   连接/TLS/响应头超时、`request_timeout`、`stream_idle_timeout`、
   `response_body_timeout`、`streaming_flush`、`disable_compression`、
-  `force_attempt_http2`、`buffer_size`）
+  `force_attempt_http2`、`buffer_size`、`replay_memory_bytes`）
 - `server`：代理监听地址对应的 HTTP 服务器参数
 - `log`：可选的文件日志与按大小滚动（未配置时输出到 stderr）
 - `tls`：为代理自身的监听端口启用 TLS（支持 Let's Encrypt 的 `fullchain.pem`）

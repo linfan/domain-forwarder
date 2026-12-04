@@ -31,6 +31,7 @@ var ErrBodyTimeout = errors.New("response body timeout")
 // Config represents the configuration of the forwarding engine.
 type Config struct {
 	BufferSize            int
+	ReplayMemoryBytes     int // request-body replay bytes kept in memory before spooling to a temporary file
 	MaxIdleConns          int
 	MaxIdleConnsPerHost   int
 	MaxConnsPerHost       int
@@ -54,6 +55,7 @@ type Config struct {
 func DefaultConfig() Config {
 	return Config{
 		BufferSize:            32 * 1024,
+		ReplayMemoryBytes:     defaultReplayMemoryBytes,
 		MaxIdleConns:          1000,
 		MaxIdleConnsPerHost:   100,
 		MaxConnsPerHost:       0,
@@ -174,9 +176,19 @@ func (f *Forwarder) ForwardRequest(w http.ResponseWriter, r *http.Request, targe
 	defer func() { result.Duration = time.Since(start) }()
 	result.ReqSize = r.ContentLength
 
-	req, err := http.NewRequestWithContext(r.Context(), r.Method, targetURLStr, r.Body)
+	requestBody := r.Body
+	var replay *replayBody
+	if requestBody != nil && requestBody != http.NoBody {
+		replay = newReplayBody(requestBody, f.config.ReplayMemoryBytes)
+		requestBody = replay
+		defer replay.finalize()
+	}
+	req, err := http.NewRequestWithContext(r.Context(), r.Method, targetURLStr, requestBody)
 	if err != nil {
 		return result, fmt.Errorf("failed to create request: %w", err)
+	}
+	if replay != nil {
+		req.GetBody = replay.getBody
 	}
 	// Preserve the incoming Content-Length so the upstream request is not
 	// re-framed as chunked (-1 keeps the original unknown/chunked framing).

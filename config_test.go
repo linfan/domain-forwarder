@@ -96,14 +96,36 @@ func TestLoadConfigTransportSection(t *testing.T) {
 	if want := defaultTransportConfig().BufferSize; cfg.Transport.BufferSize != want {
 		t.Errorf("transport.buffer_size = %d, want default %d", cfg.Transport.BufferSize, want)
 	}
+	if want := defaultTransportConfig().ReplayMemoryBytes; cfg.Transport.ReplayMemoryBytes != want {
+		t.Errorf("transport.replay_memory_bytes = %d, want default %d", cfg.Transport.ReplayMemoryBytes, want)
+	}
 
-	if err := os.WriteFile(path, []byte("transport:\n  buffer_size: 0\n"), 0o600); err != nil {
+	if err := os.WriteFile(path, []byte("transport:\n  replay_memory_bytes: 4096\n"), 0o600); err != nil {
 		t.Fatalf("write config: %v", err)
 	}
-	if _, err := LoadConfig(path); err == nil {
-		t.Fatal("LoadConfig accepted a non-positive transport.buffer_size")
-	} else if !strings.Contains(err.Error(), "transport.buffer_size") {
-		t.Errorf("error = %v, want it to name transport.buffer_size", err)
+	cfg, err = LoadConfig(path)
+	if err != nil {
+		t.Fatalf("LoadConfig with replay_memory_bytes: %v", err)
+	}
+	if cfg.Transport.EngineConfig(false).ReplayMemoryBytes != 4096 {
+		t.Errorf("engine replay memory = %d, want 4096", cfg.Transport.EngineConfig(false).ReplayMemoryBytes)
+	}
+
+	for _, config := range []struct {
+		yaml    string
+		wantErr string
+	}{
+		{"transport:\n  buffer_size: 0\n", "transport.buffer_size"},
+		{"transport:\n  replay_memory_bytes: -1\n", "transport.replay_memory_bytes"},
+	} {
+		if err := os.WriteFile(path, []byte(config.yaml), 0o600); err != nil {
+			t.Fatalf("write config: %v", err)
+		}
+		if _, err := LoadConfig(path); err == nil {
+			t.Fatalf("LoadConfig accepted invalid %s", config.wantErr)
+		} else if !strings.Contains(err.Error(), config.wantErr) {
+			t.Errorf("error = %v, want it to name %s", err, config.wantErr)
+		}
 	}
 }
 

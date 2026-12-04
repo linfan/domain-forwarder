@@ -157,6 +157,8 @@ auth:
 # -----------------------------------------------------------------------------
 transport:
   buffer_size: 32768             # Copy buffer size in bytes (default: 32KB)
+  replay_memory_bytes: 262144     # Per-request body replay data kept in memory before spooling
+                                 # to a temporary file (default: 256KB; 0 = always use disk)
   max_idle_conns: 1000           # Max total idle (keep-alive) connections in the pool
   max_idle_conns_per_host: 100   # Max idle connections per upstream host
   max_conns_per_host: 0          # Max total connections per upstream host; 0 = unlimited

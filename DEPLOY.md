@@ -27,7 +27,8 @@ built-in defaults.
 
 Startup validation exits with code `1` and a precise message for: an
 ill-formed `addr` or out-of-range port, a non-positive `transport.buffer_size`
-or `server.max_header_bytes`, a negative duration or pool size, an invalid
+or `server.max_header_bytes`, a negative duration, pool size or
+`transport.replay_memory_bytes`, an invalid
 `access_control.source_ip` entry (neither an IP nor a CIDR range), an invalid
 `access_control.target_domain` entry (empty, or carrying whitespace, a scheme,
 port or path, or a wildcard other than `*` or a leading `*.`), `auth` enabled
